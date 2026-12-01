@@ -9,15 +9,14 @@ from models.player import Player
 class Controller:
     """Main controller."""
 
-    def __init__(self, deck: Deck, active_view, views, checker_strategy):
-        """Has a deck, players, an active view and display views."""
+    def __init__(self, deck: Deck, view, checker_strategy):
+        """Has a deck, players and views."""
         # models
         self.players: List[Player] = []
         self.deck = deck
 
         # views
-        self.active_view = active_view
-        self.views = views
+        self.view = view
 
         # check strategy
         self.checker_strategy = checker_strategy
@@ -26,7 +25,7 @@ class Controller:
         """Get some players."""
         max_players = 5
         while len(self.players) < max_players:
-            name = self.active_view.prompt_for_player()
+            name = self.view.prompt_for_player()
             if not name:
                 return
             player = Player(name)
@@ -61,20 +60,17 @@ class Controller:
         while running:
             self.start_game()
             for player in self.players:
+                self.view.show_player_hand(player.name, player.hand)
 
-                for view in self.views:
-                    view.show_player_hand(player.name, player.hand)
-
-            self.active_view.prompt_for_flip_cards()
+            self.view.prompt_for_flip_cards()
 
             for player in self.players:
                 for card in player.hand:
                     card.is_face_up = True
 
-                for view in self.views:
-                    view.show_player_hand(player.name, player.hand)
-            for view in self.views:
-                view.show_winner(self.evaluate_game())
+                self.view.show_player_hand(player.name, player.hand)
 
-            running = self.active_view.prompt_for_new_game()
+            self.view.show_winner(self.evaluate_game())
+
+            running = self.view.prompt_for_new_game()
             self.rebuild_deck()

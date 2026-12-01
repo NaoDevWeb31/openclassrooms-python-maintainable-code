@@ -3,7 +3,8 @@
 from models.deck import Deck
 from controllers.base import Controller
 from controllers.evaluate import CheckerRankAndSuitIndex
-from views.base import PlayerView
+from views.base import Views
+from views.player import PlayerView
 from views.broadcast import BroadcastView
 from views.internet import InternetStreamingView
 
@@ -11,9 +12,12 @@ from views.internet import InternetStreamingView
 def main():
     deck = Deck()
     active_view = PlayerView()
-    views = (active_view, BroadcastView(), InternetStreamingView())
+    views = Views(
+        active_view,
+        (active_view, BroadcastView(), InternetStreamingView()),
+    )
     checker = CheckerRankAndSuitIndex()
-    game = Controller(deck, active_view, views, checker)
+    game = Controller(deck, views, checker)
     game.run()
 
 

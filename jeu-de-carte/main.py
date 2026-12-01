@@ -10,9 +10,10 @@ from views.internet import InternetStreamingView
 
 def main():
     deck = Deck()
-    views = (PlayerView(), BroadcastView(), InternetStreamingView())
+    active_view = PlayerView()
+    views = (active_view, BroadcastView(), InternetStreamingView())
     checker = CheckerRankAndSuitIndex()
-    game = Controller(deck, views, checker)
+    game = Controller(deck, active_view, views, checker)
     game.run()
 
 
